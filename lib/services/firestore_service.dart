@@ -10,11 +10,15 @@ class FirestoreService {
     return _db
         .collection('tasks')
         .where('userId', isEqualTo: userId)
-        .orderBy('date', descending: false)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
-            .toList());
+        .map((snapshot) {
+          final tasks = snapshot.docs
+              .map((doc) => TaskModel.fromMap(doc.data(), doc.id))
+              .toList();
+          // Sort locally to avoid needing a Firestore composite index
+          tasks.sort((a, b) => a.date.compareTo(b.date));
+          return tasks;
+        });
   }
 
   Future<void> addTask(TaskModel task) async {
