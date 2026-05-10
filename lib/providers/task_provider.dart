@@ -1,54 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
 import '../models/task_model.dart';
+import '../services/firestore_service.dart';
+import 'auth_provider.dart';
 
-final taskListProvider = StateNotifierProvider<TaskListNotifier, List<TaskModel>>((ref) {
-  return TaskListNotifier();
+final taskServiceProvider = Provider<FirestoreService>((ref) {
+  return FirestoreService();
 });
 
-class TaskListNotifier extends StateNotifier<List<TaskModel>> {
-  TaskListNotifier() : super([]);
-
-  static const _uuid = Uuid();
-
-  void addTask({
-    required String title,
-    required String description,
-    required DateTime date,
-  }) {
-    final now = DateTime.now();
-    state = [
-      ...state,
-      TaskModel(
-        id: _uuid.v4(),
-        title: title,
-        description: description,
-        date: date,
-        status: 'pending',
-        createdAt: now,
-      ),
-    ];
+final taskListStreamProvider = StreamProvider<List<TaskModel>>((ref) {
+  final user = ref.watch(currentUserProvider);
+  if (user == null || user.email == null) {
+    return Stream.value([]);
   }
-
-  void updateTask(TaskModel task) {
-    state = [
-      for (final t in state)
-        if (t.id == task.id) task else t,
-    ];
-  }
-
-  void deleteTask(String id) {
-    state = state.where((t) => t.id != id).toList();
-  }
-
-  void toggleComplete(String id) {
-    state = [
-      for (final t in state)
-        if (t.id == id)
-          t.copyWith(status: t.isCompleted ? 'pending' : 'completed')
-        else
-          t,
-    ];
-  }
-}
+  return ref.watch(taskServiceProvider).getTasksStream(user.email!);
+});

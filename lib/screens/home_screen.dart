@@ -59,10 +59,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Use Firebase user email for display name
     final user = ref.watch(currentUserProvider);
     final displayUsername = user?.email ?? 'You';
-    final tasks = ref.watch(taskListProvider);
+    final tasksAsync = ref.watch(taskListStreamProvider);
+    final tasks = tasksAsync.value ?? [];
     final visible = _filterTasks(tasks);
 
     return Scaffold(
@@ -102,48 +102,52 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const QuoteBanner(),
                   const SizedBox(height: 28),
                   const SectionHeader(title: 'Your tasks'),
-                  if (_query.trim().isNotEmpty &&
-                      visible.isEmpty &&
-                      tasks.isNotEmpty)
+                  if (tasksAsync.isLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 40),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (tasksAsync.hasError)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        'No tasks match “${_query.trim()}”.',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: Colors.black54),
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Center(child: Text('Error loading tasks')),
+                    )
+                  else ...[
+                    if (_query.trim().isNotEmpty && visible.isEmpty && tasks.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          'No tasks match “${_query.trim()}”.',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.black54),
+                        ),
+                      ),
+                    if (tasks.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: Text(
+                          'No tasks yet — tap Add task to create one.',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.black54),
+                        ),
+                      ),
+                    ...visible.map(
+                      (t) => TaskCard(
+                        task: t,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => TaskFormScreen(existing: t),
+                            ),
+                          );
+                        },
+                        onToggle: () {
+                          ref.read(taskServiceProvider).toggleComplete(t.id, t.isCompleted);
+                        },
+                        onDelete: () {
+                          ref.read(taskServiceProvider).deleteTask(t.id);
+                        },
                       ),
                     ),
-                  if (tasks.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: Text(
-                        'No tasks yet — tap Add task to create one.',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(color: Colors.black54),
-                      ),
-                    ),
-                  ...visible.map(
-                    (t) => TaskCard(
-                      task: t,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => TaskFormScreen(existing: t),
-                          ),
-                        );
-                      },
-                      onToggle: () {
-                        ref
-                            .read(taskListProvider.notifier)
-                            .toggleComplete(t.id);
-                      },
-                      onDelete: () {
-                        ref.read(taskListProvider.notifier).deleteTask(t.id);
-                      },
-                    ),
-                  ),
+                  ],
                   const SizedBox(height: 100),
                 ]),
               ),

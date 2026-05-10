@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../models/task_model.dart';
+import '../providers/auth_provider.dart';
 import '../providers/task_provider.dart';
 import '../theme/app_theme.dart';
 
@@ -58,16 +59,27 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       );
       return;
     }
-    final notifier = ref.read(taskListProvider.notifier);
+
+    final user = ref.read(currentUserProvider);
+    if (user == null || user.email == null) return;
+
+    final service = ref.read(taskServiceProvider);
     final e = widget.existing;
+    
     if (e == null) {
-      notifier.addTask(
-        title: title,
-        description: _descCtrl.text.trim(),
-        date: _date,
+      service.addTask(
+        TaskModel(
+          id: '', // Firestore will auto-generate
+          userId: user.email!,
+          title: title,
+          description: _descCtrl.text.trim(),
+          date: _date,
+          status: 'pending',
+          createdAt: DateTime.now(),
+        ),
       );
     } else {
-      notifier.updateTask(
+      service.updateTask(
         e.copyWith(
           title: title,
           description: _descCtrl.text.trim(),
