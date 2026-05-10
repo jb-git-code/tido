@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "243047356483",
+    "project_id": "tido-5dadd",
+    "storage_bucket": "tido-5dadd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:243047356483:android:973ce74e1575c02e145cf6",
+        "android_client_info": {
+          "package_name": "com.example.tido"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "243047356483-vboojogjb202pe9mepi4nfr694ej69jc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2w9bzb789wCSbIdCAW9pyuvjNxZq-dhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "243047356483-vboojogjb202pe9mepi4nfr694ej69jc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
